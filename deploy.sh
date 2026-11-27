@@ -303,6 +303,15 @@ Granice błędów i opóźnień wynoszą ${AVAILABILITY_MAX_BURN} i ${LATENCY_MA
 razy odpowiedni budżet błędów. Po niepowodzeniu skrypt odczytuje zwrotnie wagi
 Caddy, by potwierdzić powrót ruchu do 2.0.0. Raport run.json pozwala sprawdzić,
 ile nieudanych żądań rzeczywiście przypadło na zmianę.
+
+## Recovery check (LAB4-03)
+
+$RECOVERY_NOTE
+
+Histogram stabilnej wersji pokazuje opóźnienie całego wyszukiwania, w tym
+wywołania kb-index. Liczniki samej zależności pozwalają sprawdzić jej błędy.
+Wpis opisuje zakres pomiaru dla svcdesk i kb-index w tym stosie. Wynik
+przywrócenia wag trzeba odróżnić od potwierdzenia odzyskania jakości usługi.
 EOF
 }
 
@@ -464,14 +473,74 @@ judge_phase() {
   return 1
 }
 
+# LAB4-03: before closing the change, verify the serving path and its
+# dependency as well as the candidate observations already in the gate log.
+kb_snapshot() {
+  local body
+  body=$(stack_curl -fsS --max-time 2 http://kb-index:8080/stats) || return 1
+  jq -er '
+    select(.service == "kb-index"
+           and (.requests | type) == "number"
+           and (.errors | type) == "number"
+           and .requests >= .errors and .errors >= 0)
+    | [.requests, .errors] | @tsv
+  ' <<<"$body"
+}
+
+RECOVERY_NOTE="Kontrola ścieżki stabilnej i kb-index oczekuje na pomiar."
+KB_BASELINE=
+observe_serving_path() {
+  local when=$1 at sample total errors slow stable_part kb_part kb_after
+  local requests_before errors_before requests_after errors_after requests_delta errors_delta
+  local complete=1
+
+  at=$(( $(now_s) - 1 ))
+  record_action read-only "Read stable search errors and latency and check kb-index counters $when"
+  if sample=$(sample_sli stable "$RECENT_SECONDS" "$at"); then
+    read -r total errors slow <<<"$sample"
+    stable_part="svcdesk-stable w ostatnich ${RECENT_SECONDS} s (estymacja z histogramu): $total odpowiedzi, $errors odpowiedzi 5xx i $slow powyżej ${LATENCY_THRESHOLD_S} s."
+    check "$total >= 20 && $errors / $total <= $AVAILABILITY_LIMIT && $slow / $total <= $LATENCY_LIMIT" || complete=0
+  else
+    stable_part="Brak pełnego odczytu błędów i opóźnień ze stabilnej wersji."
+    complete=0
+  fi
+
+  if [[ -n $KB_BASELINE ]] && kb_after=$(kb_snapshot); then
+    read -r requests_before errors_before <<<"$KB_BASELINE"
+    read -r requests_after errors_after <<<"$kb_after"
+    requests_delta=$((requests_after - requests_before))
+    errors_delta=$((errors_after - errors_before))
+    if (( requests_delta > 0 && errors_delta >= 0 && errors_delta <= requests_delta )); then
+      kb_part="Od początku zmiany kb-index obsłużył $requests_delta żądań. Licznik błędów wzrósł o $errors_delta."
+      check "$errors_delta / $requests_delta <= $AVAILABILITY_LIMIT" || complete=0
+    else
+      kb_part="Zmiana liczników kb-index nie pozwala obliczyć odsetka błędów."
+      complete=0
+    fi
+  else
+    kb_part="Brak porównywalnych odczytów liczników kb-index."
+    complete=0
+  fi
+  RECOVERY_NOTE="$stable_part $kb_part"
+  if (( ! complete )); then
+    RECOVERY_NOTE+=" Potrzebny dalszy odczyt przed uznaniem jakości usługi za przywróconą."
+    log "LAB4-03 $when: $RECOVERY_NOTE"
+    return 1
+  fi
+  log "LAB4-03 $when: $RECOVERY_NOTE"
+}
+
 rollback() {
   local reason=$1
   record_action closed-loop "Restore stable routing at weights 100/0/0: $reason"
   set_weights 100 0 0 || set_weights 100 0 0 || die "could not restore and verify stable routing"
+  observe_serving_path "after rollback" || log "Stable routing restored; service recovery still requires observation"
   finish rolled-back "$reason"
 }
 
 record_action read-only "Read SLO parameters and the Compose routing configuration"
+record_action read-only "Read the kb-index request and error counters before the release"
+KB_BASELINE=$(kb_snapshot) || log "kb-index baseline unavailable"
 record_action closed-loop "Verify stable-only routing at weights 100/0/0 before replacing the canary"
 set_weights 100 0 0 || rollback "initial routing could not be verified"
 record_action closed-loop "Start svcdesk-canary with the candidate while stable serves all requests"
@@ -493,6 +562,7 @@ for i in "${!STEP_WEIGHTS[@]}"; do
   judge_phase "canary $weight%" "${STEP_MIN_S[i]}" "$MIN_REQUESTS" "$expected_rate" || rollback "$PHASE_REASON"
 done
 
+observe_serving_path "before promotion" || rollback "stable search or the shared kb-index dependency did not meet the closing checks"
 record_action closed-loop "Promote candidate and verify Caddy weights 0/100/0"
 set_weights 0 100 0 || rollback "promotion routing did not verify"
 finish promoted "Shadow and both weighted steps met the availability, latency, throughput and sample requirements"
