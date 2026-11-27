@@ -1,0 +1,76 @@
+05:20:33 candidate itsmlab.local/lab6-candidate:46f0d28c1ad0, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy canary
+05:20:33 config: SLO window 30d; availability 0.99 (max burn 6); latency 0.99 under 0.2s (max burn 10); min_requests 150; interval 3s; timeout 150s; steps 10 40 % for 45 25 s
+05:20:33 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+05:20:33 action [read-only] Read SLO parameters and the Compose routing configuration
+05:20:33 action [read-only] Read the kb-index request and error counters before the release
+05:20:33 action [closed-loop] Verify stable-only routing at weights 100/0/0 before replacing the canary
+05:20:34 weights now 100 0 0
+05:20:34 action [closed-loop] Start svcdesk-canary with the candidate while stable serves all requests
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreate 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreated 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Starting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Started 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Waiting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Healthy 
+05:20:37 svcdesk-canary runs itsmlab.local/lab6-candidate:46f0d28c1ad0
+05:20:37 action [closed-loop] Start nginx shadow: stable answers users and candidate sees only mirrored copies
+05:20:37 weights now 0 0 100
+05:20:46 action [read-only] Read canary volume, 5xx and latency from Prometheus for shadow at 1795756845
+05:20:46 shadow (8s): total=212.75681079730066 errors=0 slow=1.329730067 5xx_share=0 slow_share=0.006249999998
+05:20:49 action [read-only] Read canary volume, 5xx and latency from Prometheus for shadow at 1795756848
+05:20:50 shadow (11s): total=332.8 errors=0 slow=1.386666667 5xx_share=0 slow_share=0.004166666668
+05:20:53 action [read-only] Read canary volume, 5xx and latency from Prometheus for shadow at 1795756852
+05:20:53 shadow (15s): total=490.2909509049095 errors=0 slow=1.231886811 5xx_share=0 slow_share=0.002512562813
+05:20:56 action [read-only] Read canary volume, 5xx and latency from Prometheus for shadow at 1795756855
+05:20:56 shadow (18s): total=610.8628749235984 errors=2.440017780741235 slow=1.094285714 5xx_share=0.003994378904 slow_share=0.001791377016
+05:20:56 shadow accepted: 610.8628749235984 observed searches after 19s, recent=397.44001778074124
+05:20:56 action [closed-loop] Shift to stable/candidate/shadow weights 90/10/0
+05:20:56 weights now 90 10 0
+05:21:05 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 10% at 1795756864
+05:21:05 canary 10% (8s): total=26.666666666666664 errors=0 slow=0 5xx_share=0 slow_share=0
+05:21:08 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 10% at 1795756867
+05:21:08 canary 10% (11s): total=44 errors=0 slow=0 5xx_share=0 slow_share=0
+05:21:11 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 10% at 1795756870
+05:21:11 canary 10% (14s): total=51.333333333333336 errors=0 slow=0 5xx_share=0 slow_share=0
+05:21:14 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 10% at 1795756873
+05:21:14 canary 10% (17s): total=63.75796974621828 errors=0 slow=0 5xx_share=0 slow_share=0
+05:21:17 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 10% at 1795756876
+05:21:17 canary 10% (20s): total=77.78209900550031 errors=0 slow=0 5xx_share=0 slow_share=0
+05:21:20 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 10% at 1795756879
+05:21:21 canary 10% (23s): total=86.77667166689395 errors=0 slow=0 5xx_share=0 slow_share=0
+05:21:24 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 10% at 1795756883
+05:21:24 canary 10% (27s): total=103.8541426263559 errors=1.0385414262635588 slow=0 5xx_share=0.01 slow_share=0
+05:21:27 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 10% at 1795756886
+05:21:27 canary 10% (30s): total=117.86135219114968 errors=1.0714668381013608 slow=0 5xx_share=0.009090909091 slow_share=0
+05:21:30 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 10% at 1795756889
+05:21:30 canary 10% (33s): total=126.84771399106222 errors=1.0312822275696116 slow=0 5xx_share=0.008130081301 slow_share=0
+05:21:33 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 10% at 1795756892
+05:21:33 canary 10% (36s): total=137.65110738551135 errors=1.058854672196241 slow=0 5xx_share=0.007692307692 slow_share=0
+05:21:36 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 10% at 1795756895
+05:21:36 canary 10% (39s): total=153.95141977420457 errors=1.0263427984946971 slow=0 5xx_share=0.006666666667 slow_share=0
+05:21:39 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 10% at 1795756898
+05:21:39 canary 10% (42s): total=168.0042001050026 errors=1.0500262506562663 slow=0 5xx_share=0.00625 slow_share=0
+05:21:42 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 10% at 1795756901
+05:21:42 canary 10% (45s): total=173.87549151078483 errors=1.0227970088869696 slow=0 5xx_share=0.005882352941 slow_share=0
+05:21:42 canary 10% accepted: 173.87549151078483 observed searches after 46s, recent=37.50937734433608
+05:21:42 action [closed-loop] Shift to stable/candidate/shadow weights 60/40/0
+05:21:42 weights now 60 40 0
+05:21:51 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 40% at 1795756910
+05:21:51 canary 40% (8s): total=106.64889185135809 errors=0 slow=0 5xx_share=0 slow_share=0
+05:21:54 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 40% at 1795756913
+05:21:55 canary 40% (11s): total=168.3 errors=0 slow=0 5xx_share=0 slow_share=0
+05:21:58 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 40% at 1795756917
+05:21:58 canary 40% (15s): total=214.28571428571428 errors=0 slow=1.071428571 5xx_share=0 slow_share=0.004999999998
+05:22:01 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 40% at 1795756920
+05:22:01 canary 40% (18s): total=269.98312605462166 errors=0 slow=1.124929692 5xx_share=0 slow_share=0.004166666667
+05:22:04 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 40% at 1795756923
+05:22:04 canary 40% (21s): total=327.6 errors=0 slow=1.05 5xx_share=0 slow_share=0.003205128205
+05:22:07 action [read-only] Read canary volume, 5xx and latency from Prometheus for canary 40% at 1795756926
+05:22:07 canary 40% (24s): total=363.27272727272725 errors=0 slow=1.090909091 5xx_share=0 slow_share=0.003003003003
+05:22:07 canary 40% accepted: 363.27272727272725 observed searches after 25s, recent=166.25
+05:22:07 action [read-only] Read stable search errors and latency and check kb-index counters before promotion
+05:22:07 LAB4-03 before promotion: svcdesk-stable w ostatnich 10 s (estymacja z histogramu): 230 odpowiedzi, 0 odpowiedzi 5xx i 0 powyżej 0.2 s. Od początku zmiany kb-index obsłużył 4484 żądań. Licznik błędów wzrósł o 14.
+05:22:07 action [closed-loop] Promote candidate and verify Caddy weights 0/100/0
+05:22:07 weights now 0 100 0
+05:22:07 record: /tmp/itsmlab6-vj3f1ydd/run-2-rc.2/record/CHANGE.md
+05:22:07 outcome: promoted - Shadow and both weighted steps met the availability, latency, throughput and sample requirements (94 s)

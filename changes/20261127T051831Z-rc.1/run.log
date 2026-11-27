@@ -1,0 +1,31 @@
+05:18:32 candidate itsmlab.local/lab6-candidate:980d32893bf3, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy canary
+05:18:32 config: SLO window 30d; availability 0.99 (max burn 6); latency 0.99 under 0.2s (max burn 10); min_requests 150; interval 3s; timeout 150s; steps 10 40 % for 45 25 s
+05:18:32 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+05:18:32 action [read-only] Read SLO parameters and the Compose routing configuration
+05:18:32 action [read-only] Read the kb-index request and error counters before the release
+05:18:32 action [closed-loop] Verify stable-only routing at weights 100/0/0 before replacing the canary
+05:18:32 weights now 100 0 0
+05:18:32 action [closed-loop] Start svcdesk-canary with the candidate while stable serves all requests
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreate 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreated 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Starting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Started 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Waiting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Healthy 
+05:18:36 svcdesk-canary runs itsmlab.local/lab6-candidate:980d32893bf3
+05:18:36 action [closed-loop] Start nginx shadow: stable answers users and candidate sees only mirrored copies
+05:18:36 weights now 0 0 100
+05:18:45 action [read-only] Read canary volume, 5xx and latency from Prometheus for shadow at 1795756724
+05:18:45 shadow (8s): missing usable SLI data
+05:18:48 action [read-only] Read canary volume, 5xx and latency from Prometheus for shadow at 1795756727
+05:18:48 shadow (11s): missing usable SLI data
+05:18:48 shadow: only 0 completed searches in 10s; need 140 (look 1/2)
+05:18:51 action [read-only] Read canary volume, 5xx and latency from Prometheus for shadow at 1795756730
+05:18:51 shadow (14s): missing usable SLI data
+05:18:51 shadow: only 0 completed searches in 10s; need 140 (look 2/2)
+05:18:51 action [closed-loop] Restore stable routing at weights 100/0/0: shadow: missing observations or search throughput 0 below 140 in 10s twice
+05:18:51 weights now 100 0 0
+05:18:51 action [read-only] Read stable search errors and latency and check kb-index counters after rollback
+05:18:51 LAB4-03 after rollback: svcdesk-stable w ostatnich 10 s (estymacja z histogramu): 400 odpowiedzi, 0 odpowiedzi 5xx i 2.5 powyżej 0.2 s. Od początku zmiany kb-index obsłużył 817 żądań. Licznik błędów wzrósł o 1.
+05:18:51 record: /tmp/itsmlab6-vj3f1ydd/run-1-rc.1/record/CHANGE.md
+05:18:51 outcome: rolled-back - shadow: missing observations or search throughput 0 below 140 in 10s twice (20 s)

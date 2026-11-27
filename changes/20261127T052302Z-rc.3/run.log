@@ -1,0 +1,25 @@
+05:23:03 candidate itsmlab.local/lab6-candidate:3142657cda5d, stable ghcr.io/swasik/svcdesk-v2-seeded:2.0.0, strategy canary
+05:23:03 config: SLO window 30d; availability 0.99 (max burn 6); latency 0.99 under 0.2s (max burn 10); min_requests 150; interval 3s; timeout 150s; steps 10 40 % for 45 25 s
+05:23:03 Prometheus http://prometheus:9090; Caddy admin http://edge:2019
+05:23:03 action [read-only] Read SLO parameters and the Compose routing configuration
+05:23:03 action [read-only] Read the kb-index request and error counters before the release
+05:23:03 action [closed-loop] Verify stable-only routing at weights 100/0/0 before replacing the canary
+05:23:03 weights now 100 0 0
+05:23:03 action [closed-loop] Start svcdesk-canary with the candidate while stable serves all requests
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreate 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Recreated 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Starting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Started 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Waiting 
+ Container itsmlab6-0c9a453f-svcdesk-canary-1 Healthy 
+05:23:04 svcdesk-canary runs itsmlab.local/lab6-candidate:3142657cda5d
+05:23:04 action [closed-loop] Start nginx shadow: stable answers users and candidate sees only mirrored copies
+05:23:04 weights now 0 0 100
+05:23:13 action [read-only] Read canary volume, 5xx and latency from Prometheus for shadow at 1795756992
+05:23:13 shadow (8s): total=270.3641666666667 errors=0 slow=122.3641667 5xx_share=0 slow_share=0.4525901794
+05:23:13 action [closed-loop] Restore stable routing at weights 100/0/0: shadow: slow share 0.4525901794 exceeds 0.1 (122.3641667 / 270.3641666666667)
+05:23:13 weights now 100 0 0
+05:23:13 action [read-only] Read stable search errors and latency and check kb-index counters after rollback
+05:23:13 LAB4-03 after rollback: svcdesk-stable w ostatnich 10 s (estymacja z histogramu): 400.0500062507814 odpowiedzi, 0 odpowiedzi 5xx i 2.500312539 powyżej 0.2 s. Od początku zmiany kb-index obsłużył 780 żądań. Licznik błędów wzrósł o 0.
+05:23:13 record: /tmp/itsmlab6-vj3f1ydd/run-3-rc.3/record/CHANGE.md
+05:23:13 outcome: rolled-back - shadow: slow share 0.4525901794 exceeds 0.1 (122.3641667 / 270.3641666666667) (11 s)
