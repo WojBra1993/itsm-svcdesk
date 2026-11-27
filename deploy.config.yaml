@@ -1,0 +1,17 @@
+# ai-generated: 100% - Codex adapted the course template to the receipted Lab 3 SLO and sized the release steps.
+lab6_deploy:
+  slo:
+    window: 30d
+    availability: {objective: 0.99}
+    latency: {objective: 0.99, threshold_seconds: 0.2}
+  gate:
+    availability: {max_burn_rate: 6}
+    latency: {max_burn_rate: 10}
+    min_requests: 150
+    interval: 3s
+  steps:
+    - {weight: 10, min_duration: 45s}
+    - {weight: 40, min_duration: 25s}
+  timeout: 150s
+  shadow: {tool: nginx, min_requests: 240, min_duration: 18s}
+  flag: null
